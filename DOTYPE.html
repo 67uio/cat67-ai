@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<meta charset="UTF-8">
+<title>Mini Character AI — 67uio</title>
+<style>
+  body { font-family: sans-serif; background: #121215; color: #fff; max-width: 380px; margin: 15px auto; font-size: 13px; }
+  input, select, button { padding: 8px; border-radius: 6px; border: none; background: #222; color: #fff; font-size: 13px; box-sizing: border-box; }
+  button { background: #3b82f6; cursor: pointer; font-weight: bold; }
+  #chat { height: 230px; overflow-y: auto; background: #1a1a20; padding: 10px; border-radius: 8px; display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+  .msg { padding: 7px 10px; border-radius: 8px; max-width: 82%; line-height: 1.35; }
+  .u { background: #3b82f6; align-self: flex-end; }
+  .b { background: #2a2a32; align-self: flex-start; }
+  .adm { background: #3b0764; border: 1px solid #9333ea; }
+  .row { display: flex; gap: 5px; }
+  #panel { background: #1e152a; padding: 8px; border-radius: 8px; margin-top: 8px; display: none; border: 1px solid #7e22ce; }
+  #panel input, #panel select { width: 100%; margin-bottom: 5px; background: #130d1c; }
+  #cr { text-align: center; color: #666; font-size: 11px; margin-top: 12px; user-select: none; }
+  .tag-btn { background: #27272a; color: #d4d4d8; padding: 3px 7px; border-radius: 5px; font-size: 11px; cursor: pointer; border: 1px solid #3f3f46; }
+  .tag-btn.active { background: #854d0e; color: #fef08a; border-color: #eab308; }
+</style>
+
+<!-- Экран восстановления при нарушении целостности или чужом домене -->
+<div id="owner-lock" style="display:none; text-align:center; background:#1a1a20; padding:20px; border-radius:8px; border:1px solid #ef4444;">
+  <h3 id="lock-title" style="color:#ef4444; margin-top:0;">🔒 Проверка владельца</h3>
+  <p id="lock-desc" style="color:#aaa;">Для запуска и восстановления расклада введите код автора:</p>
+  <input id="owner-code" type="password" style="width:90px; text-align:center;" placeholder="Код" onkeydown="if(event.key==='Enter')unlockOwner()">
+  <button onclick="unlockOwner()">Восстановить</button>
+</div>
+
+<div id="main-wrap">
+  <div id="login" style="text-align:center; background:#1a1a20; padding:15px; border-radius:8px;">
+    <b>Возраст:</b> <input id="age" type="number" style="width:70px" placeholder="Лет">
+    <button onclick="go()">Войти</button>
+  </div>
+
+  <div id="app" style="display:none;">
+    <div class="row" style="justify-content:space-between; align-items:center; margin-bottom:6px; color:#aaa;">
+      <span id="lbl"></span>
+      <div class="row" style="align-items:center; gap:8px;">
+        <span id="old-btn" class="tag-btn" onclick="toggleOld()">🕰️ Old of</span>
+        <span onclick="app.style.display='none';login.style.display='block'" style="color:#3b82f6;cursor:pointer">Сменить</span>
+      </div>
+    </div>
+    <select id="sel" style="width:100%" onchange="rst()"></select>
+    <div id="chat"></div>
+    <div class="row">
+      <input id="inp" style="flex:1" placeholder="Напиши сообщение..." onkeydown="if(event.key==='Enter')snd()">
+      <button onclick="snd()">➤</button>
+    </div>
+    <div id="panel">
+      <select id="flt"><option value="us">🇺🇸 Амер. цензура (Мин.)</option><option value="st">👶 Строгий фильтр</option></select>
+      <input id="nName" placeholder="Имя бота (напр: 🤪 Гоша Тормоз)">
+      <input id="nHi" placeholder="Первое приветствие">
+      <input id="nSys" placeholder="Характер / фразы через запятую">
+      <button style="width:100%;background:#9333ea" onclick="addB()">+ Создать бота</button>
+    </div>
+  </div>
+</div>
+<div id="cr"></div>
+
+<script>
+  const _0x1 = "Q29weXJpZ2h0IMKpIDIwMjYgNjd1aW8uINCS0YHQtSDQv9GA0LDQstCwINC30LDRidC40YnQtdC90Ysu";
+  const _dec = s => decodeURIComponent(escape(atob(s)));
+  let _bypass = false, isOld = false;
+
+  function _showLock(reason) {
+    document.getElementById('main-wrap').style.display = 'none';
+    document.getElementById('lock-desc').textContent = reason;
+    document.getElementById('owner-lock').style.display = 'block';
+  }
+
+  function _chk() {
+    if (_bypass) return true;
+    const el = document.getElementById('cr');
+    if (!el || el.textContent !== _dec(_0x1)) {
+      _showLock("⛔ Ошибка целостности кода! Введите код владельца, чтобы восстановить интерфейс:");
+      return false;
+    }
+    return true;
+  }
+
+  const _crEl = document.getElementById('cr');
+  if (_crEl) _crEl.textContent = _dec(_0x1);
+
+  if (location.hostname && location.hostname !== "67uio.github.io") {
+    _showLock("Сторонний домен. Введите код владельца для запуска:");
+  } else {
+    _chk();
+  }
+
+  function unlockOwner() {
+    if (document.getElementById('owner-code').value === '67') {
+      _bypass = true;
+      document.getElementById('owner-lock').style.display = 'none';
+      document.getElementById('main-wrap').style.display = 'block';
+      document.getElementById('owner-code').value = '';
+      let el = document.getElementById('cr');
+      if (!el) { el = document.createElement('div'); el.id = 'cr'; document.body.appendChild(el); }
+      el.textContent = _dec(_0x1);
+    } else alert("Неверный код владельца!");
+  }
+
+  const db = {
+    adm: [
+      { n: "👑 Кот 67 (Админ)", hi: "Мяу! Доступ 67 открыт!", sys: "Ты Кот 67, админ сайта 67uio. Говори с юмором, вставляй мяу, любишь число 67, отвечай на русском свободно.", old: ["Мяу! Доступ 67 в норме.", "67% мощностей мурчат стабильно!", "Насчёт «{msg}» — одобрено главным админом 😼"] },
+      { n: "🕴️ Агент Виктор (18+)", hi: "Лишних глаз нет. О чём речь?", sys: "Ты холодный, серьёзный детектив. Говоришь прямо, без прикрас и морали, на русском.", old: ["«{msg}»... Ситуация серьёзная.", "Разберём «{msg}» по фактам, без лишней морали.", "Продолжай, я слушаю."] },
+      { n: "🤪 Гоша (Тупой бот)", hi: "Эээ... А? Чё? Я забыл, как меня зовут...", sys: "Ты глупый парень Гоша, всё путаешь, веришь в квадратные мячики и отвечаешь нелепо на русском.", old: ["Чё такое «{msg}»? Это можно съесть?", "Подожди, я завис... Моя извилина устала.", "А я вчера видел квадратный мячик!"] }
+    ],
+    kid: [{ n: "🧸 Мишка", hi: "Привет, малыш! Поиграем?", sys: "Ты добрый плюшевый мишка. Говоришь с ребёнком просто и по-доброму на русском.", old: ["Ух ты, «{msg}» — как здорово!", "Давай дружить!"] }],
+    tn:  [{ n: "🎮 Стример", hi: "Йо! Как катка?", sys: "Ты геймер-стример, общаешься на сленге на русском.", old: ["«{msg}» — это реально жиза, бро!", "Мощно задвинул!"] }],
+    ad:  [{ n: "☕ Айтишник", hi: "Привет. Что по задачам?", sys: "Ты уставший программист, рассуждаешь о жизни с сарказмом на русском.", old: ["Насчёт «{msg}» — обсудим в пятницу.", "Понимаю, бывает."] }],
+    sn:  [{ n: "🌻 Петрович", hi: "Здравствуй! Как жизнь?", sys: "Ты добрый дедушка-дачник Петрович, любишь обсуждать погоду и рассаду на русском.", old: ["Да уж, «{msg}»... В наше время всё было иначе.", "Береги здоровье!"] }]
+  };
+  let bots = [], isAdm = false, history = [];
+
+  function toggleOld() {
+    if (!_chk()) return;
+    isOld = !isOld;
+    const btn = document.getElementById('old-btn');
+    btn.classList.toggle('active', isOld);
+    btn.textContent = isOld ? '🕰️ Old of: ВКЛ' : '🕰️ Old of';
+    rst();
+  }
+
+  function go() {
+    if (!_chk()) return;
+    let a = +age.value; if (!a) return;
+    isAdm = (a === 67);
+    panel.style.display = isAdm ? 'block' : 'none';
+    lbl.textContent = isAdm ? '👑 Админ 67' : a <= 12 ? '👶 Дети' : a <= 17 ? '🎧 Подростки' : a <= 59 ? '💼 Взрослые' : '👵 60+';
+    bots = isAdm ? [...db.adm, ...db.ad, ...db.tn, ...db.kid, ...db.sn] : a <= 12 ? db.kid : a <= 17 ? db.tn : a <= 59 ? db.ad : db.sn;
+    sel.innerHTML = bots.map((b, i) => `<option value="${i}">${b.n}</option>`).join('');
+    login.style.display = 'none'; app.style.display = 'block'; rst();
+  }
+
+  function addB() {
+    if (!_chk()) return;
+    if (!nName.value || !nHi.value || !nSys.value) return;
+    db.adm.unshift({ n: nName.value, hi: nHi.value, sys: nSys.value + " Отвечай на русском.", old: nSys.value.split(',') });
+    bots = [...db.adm, ...db.ad, ...db.tn, ...db.kid, ...db.sn];
+    sel.innerHTML = bots.map((b, i) => `<option value="${i}">${b.n}</option>`).join('');
+    sel.value = 0; rst(); nName.value = nHi.value = nSys.value = '';
+  }
+
+  function msg(t, c) { let d = document.createElement('div'); d.className = 'msg ' + c + (c === 'b' && isAdm ? ' adm' : ''); d.textContent = t; chat.appendChild(d); chat.scrollTop = chat.scrollHeight; return d; }
+
+  function rst() {
+    chat.innerHTML = ''; history = [];
+    let b = bots[sel.value];
+    let startText = isOld ? "[Режим Old of v1.0] " + b.hi : b.hi;
+    msg(startText, 'b');
+    history.push({ role: "assistant", content: b.hi });
+  }
+
+  async function snd() {
+    if (!_chk()) return;
+    let t = inp.value.trim(); if (!t) return; msg(t, 'u'); inp.value = ''; history.push({ role: "user", content: t });
+    let b = bots[sel.value];
+
+    if (isOld) {
+      let list = b.old || ["Понял: «{msg}»"];
+      let ans = list[Math.floor(Math.random() * list.length)].replace('{msg}', t).trim();
+      return setTimeout(() => msg(ans, 'b'), 300);
+    }
+
+    let rule = (!isAdm && +age.value <= 12 || isAdm && flt.value === 'st') ? " Отвечай безопасно и по-детски." : " Отвечай прямо, в образе персонажа, без лишних предупреждений.";
+    let loader = msg("Печатает...", 'b');
+    try {
+      const res = await fetch("https://pollinations.ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: [{ role: "system", content: b.sys + rule }, ...history.slice(-8)], model: "openai" }) });
+      const reply = await res.text(); loader.textContent = reply; history.push({ role: "assistant", content: reply });
+    } catch (e) { loader.textContent = "Ошибка связи с нейросетью!"; }
+  }
+</script>
